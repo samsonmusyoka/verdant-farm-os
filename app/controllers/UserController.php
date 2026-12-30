@@ -56,7 +56,7 @@ final class UserController extends Controller
     {
         $this->view('admin/users/form', [
             'title' => 'New user', 'user' => null, 'farmIds' => [$this->currentFarmId()],
-            'roles' => DB::fetchAll('SELECT id, name, description FROM roles ORDER BY name'),
+            'roles' => DB::fetchAll('SELECT id, name, slug, description FROM roles ORDER BY name'),
             'farms' => DB::fetchAll('SELECT id, name FROM farms WHERE id IN (' . $this->ph() . ') ORDER BY name', Auth::farmIds() ?: [0]),
             'errors' => $_SESSION['_errors'] ?? [],
         ]);
@@ -74,7 +74,7 @@ final class UserController extends Controller
         }
         try {
             $userId = DB::transaction(function () use ($data, $farmIds): int {
-                $id = DB::insert('users', array_merge($data, ['password_hash' => password_hash($data['password'], PASSWORD_BCRYPT), 'created_by' => Auth::id(), 'updated_by' => Auth::id()]));
+                $id = DB::insert('users', array_merge(array_diff_key($data, ['password' => true]), ['password_hash' => password_hash($data['password'], PASSWORD_BCRYPT), 'created_by' => Auth::id(), 'updated_by' => Auth::id()]));
                 $this->syncFarms($id, $farmIds);
                 AuditService::log('create', 'user', $id, null, array_diff_key($data, ['password' => true]) + ['id' => $id, 'farm_ids' => $farmIds]);
                 return $id;
@@ -101,7 +101,7 @@ final class UserController extends Controller
         }
         $this->view('admin/users/form', [
             'title' => 'Edit user', 'user' => $user, 'farmIds' => $farmIds,
-            'roles' => DB::fetchAll('SELECT id, name, description FROM roles ORDER BY name'),
+            'roles' => DB::fetchAll('SELECT id, name, slug, description FROM roles ORDER BY name'),
             'farms' => DB::fetchAll('SELECT id, name FROM farms WHERE id IN (' . $this->ph() . ') ORDER BY name', Auth::farmIds() ?: [0]),
             'errors' => $_SESSION['_errors'] ?? [],
             'canOverrides' => Auth::can('users.assign_permissions'), 'canImpersonate' => Auth::can('admin.impersonate'),
@@ -272,7 +272,7 @@ final class UserController extends Controller
             'job_title' => trim((string) ($post['job_title'] ?? '')) ?: null,
             'hourly_rate' => (float) ($post['hourly_rate'] ?? 0),
             'is_active' => !empty($post['is_active']) ? 1 : 0,
-            'is_super_admin' => ($isSuper && !empty($post['is_super_admin'])) ? 1 : (int) ($existing['is_super_admin'] ?? 0),
+            'is_super_admin' => $isSuper ? (!empty($post['is_super_admin']) ? 1 : 0) : (int) ($existing['is_super_admin'] ?? 0),
             'theme' => in_array((string) ($post['theme'] ?? 'dark'), ['dark', 'light'], true) ? (string) ($post['theme'] ?? 'dark') : 'dark',
         ];
     }
@@ -302,6 +302,13 @@ final class UserController extends Controller
         }
         if (!empty($data['is_super_admin']) && (int) (Auth::user()['is_super_admin'] ?? 0) !== 1) {
             $errors['is_super_admin'] = 'Only a Super Admin can grant Super Admin access.';
+        }
+        if ((int) (Auth::user()['is_super_admin'] ?? 0) !== 1 && $data['role_id'] > 0) {
+            $roleSlug = (string) DB::fetchColumn('SELECT slug FROM roles WHERE id = ?', [$data['role_id']]);
+            $roleUnchanged = $existing !== null && (int) $existing['role_id'] === (int) $data['role_id'];
+            if ($roleSlug === 'admin' && !$roleUnchanged) {
+                $errors['role_id'] = 'Only a Super Admin can assign the Admin role.';
+            }
         }
         if ($existing && (int) $existing['is_super_admin'] === 1 && (int) $data['is_super_admin'] !== 1 && (int) $existing['id'] === (int) Auth::id()) {
             $errors['is_super_admin'] = 'You cannot remove your own Super Admin access.';

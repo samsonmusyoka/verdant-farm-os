@@ -69,10 +69,11 @@ $isSelf = $isEdit && (int) $user['id'] === (int) (\App\Core\Auth::id() ?? 0);
             <select class="form-control" id="role_id" name="role_id" required>
                 <option value="">— Choose a role —</option>
                 <?php foreach ($roles as $role): ?>
+                    <?php if (!$isSuper && ($role['slug'] ?? '') === 'admin' && $currentRole !== (int) $role['id']) { continue; } ?>
                     <option value="<?= (int) $role['id'] ?>"<?= $currentRole === (int) $role['id'] ? ' selected' : '' ?>><?= e((string) $role['name']) ?><?= !empty($role['description']) ? ' — ' . e(mb_strimwidth((string) $role['description'], 0, 48, '…')) : '' ?></option>
                 <?php endforeach; ?>
             </select>
-            <p class="form-hint">Role permissions are managed under Roles &amp; permissions; changes apply immediately.</p>
+            <p class="form-hint"><?= $isSuper ? 'As a Super Admin you can assign any role, including Admin. Tick “Super Admin” below to also grant admin-level access that bypasses farm scoping.' : 'Role permissions are managed under Roles &amp; permissions; changes apply immediately. Only a Super Admin can assign the Admin role.' ?></p>
         </div>
         <div class="field">
             <label class="form-label" for="hourly_rate">Hourly rate <span class="muted small">(for labour cost calculations)</span></label>
@@ -114,9 +115,9 @@ $isSelf = $isEdit && (int) $user['id'] === (int) (\App\Core\Auth::id() ?? 0);
         </div>
         <?php if ($isSuper): ?>
             <div class="field">
-                <label class="check-row"><input type="checkbox" name="is_super_admin" value="1"<?= (int) ($user['is_super_admin'] ?? 0) === 1 ? ' checked' : '' ?> <?= ($isSelf && (int) ($user['is_super_admin'] ?? 0) === 1) ? 'disabled' : '' ?>> Super Admin (bypasses farm scoping)</label>
+                <label class="check-row"><input type="checkbox" name="is_super_admin" value="1"<?= (int) ($user['is_super_admin'] ?? 0) === 1 ? ' checked' : '' ?> <?= ($isSelf && (int) ($user['is_super_admin'] ?? 0) === 1) ? 'disabled' : '' ?>> Super Admin — assign Admin roles, bypass farm scoping</label>
                 <?php if ($isSelf && (int) ($user['is_super_admin'] ?? 0) === 1): ?><input type="hidden" name="is_super_admin" value="1"><?php endif; ?>
-                <p class="form-hint">Only a Super Admin can grant this.</p>
+                <p class="form-hint">Super Admins can create other Admins and Super Admins. Only a Super Admin can grant or revoke this.</p>
             </div>
         <?php endif; ?>
     </div>

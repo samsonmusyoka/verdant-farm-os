@@ -100,7 +100,7 @@ No Node.js, no build step, no CDN — Chart.js is vendored at `public/assets/js/
 
 ## Demo credentials
 
-All seeded accounts use the password **`Admin@123`** (change it immediately in any real deployment).
+All seeded accounts use the password **`Admin@123`** (change it immediately in any real deployment). The login page itself is clean and does **not** list these credentials — they are documented here for testers.
 
 | Name | Email | Role | Role ID |
 |---|---|---|---|
@@ -148,6 +148,7 @@ Field-level notes:
 - The **Ops engine** maps each of the 36 tables to its module permission via `config/ops.php` (`plots.*`, `finance.*`, `inventory.*`, `employees.*`, `tasks.*`, `farms.*`, `crops.*`, `harvests.*`, `plantings.*` for seasons, `livestock.*`, `equipment.*`), so the matrix above governs every generic CRUD screen and its `/api/v1/ops/{table}` endpoints.
 - **Field Workers** only see tasks assigned to them (list, detail and completion), and receive `403` on finance, users, roles, settings, backups and reports.
 - **Dashboard**: every authenticated user may open `/dashboard`; the data is scoped to the user's farms. There is no separate `dashboard.*` permission.
+- **Super Admin**: `Admin` role users flagged as Super Admin (users table `is_super_admin = 1`) bypass farm scoping and are the only ones who can assign the `Admin` role or grant/revoke Super Admin status (Admin → Users → New user / Edit user → "Super Admin" checkbox). A plain Admin can still create users with every other role.
 - Quick check: sign in as `worker@verdant.test` → `/finance` returns **403**; after granting `finance.view` to the Field Worker role (or as a user override) the same user gets **200** on the next request.
 
 ---

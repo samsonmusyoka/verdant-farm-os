@@ -1111,8 +1111,8 @@ INSERT INTO `equipment_logs` (`id`, `farm_id`, `equipment_id`, `log_date`, `log_
 (4, 1, 1, '2026-12-05', 'maintenance', 0, 0, 285, '500-hour routine service', 4, 1),
 (5, 1, 2, '2026-07-18', 'usage', 36.0, 0, 0, 'Maize harvest — Plot A1', 4, 1),
 (6, 1, 2, '2026-07-18', 'fuel', 36.0, 210, 283.5, 'Harvest fuel', 4, 1),
-(7, 2, 4, '2026-12-15', 'maintenance', 0, 0, 520, 'Pump seal replacement and calibration', 7, 1),
-(8, 3, 5, '2026-09-20', 'usage', 24.0, 0, 0, 'Seedbed preparation — Plot D2', 8, 1);
+(7, 2, 4, '2026-12-15', 'maintenance', 0, 0, 520, 'Pump seal replacement and calibration', 3, 1),
+(8, 3, 5, '2026-09-20', 'usage', 24.0, 0, 0, 'Seedbed preparation — Plot D2', 3, 1);
 
 -- HR
 

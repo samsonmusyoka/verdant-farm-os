@@ -26,8 +26,4 @@ $appName = (string) config('app.name', 'Verdant Farm OS');
         <span>New to <?= e($appName) ?>? <a class="link" href="<?= e(url('/register')) ?>">Request access</a></span>
         <a class="link" href="<?= e(url('/')) ?>">← Back to home</a>
     </div>
-    <div class="auth-demo">
-        <strong>Demo accounts</strong> — every seeded account uses <code>Admin@123</code>.<br>
-        Admin <code>admin@verdant.test</code> · Manager <code>manager@verdant.test</code> · Field Worker <code>worker@verdant.test</code> · Accountant <code>accountant@verdant.test</code>
-    </div>
 </section>
