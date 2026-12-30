@@ -1,5 +1,5 @@
 <?php
-$appName = (string) config('app.name', 'Verdant Farm OS');
+$appName = \App\Services\ContentService::siteName();
 $pageTitle = isset($title) && $title !== '' ? $title . ' · ' . $appName : $appName;
 $base = rtrim(url(''), '/');
 ?>
@@ -11,7 +11,7 @@ $base = rtrim(url(''), '/');
     <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
     <meta name="theme-color" content="#052e22">
     <title><?= e($pageTitle) ?></title>
-    <meta name="description" content="<?= e((string) config('app.tagline', '')) ?>">
+    <meta name="description" content="<?= e(\App\Services\ContentService::tagline()) ?>">
     <script>try { var t = localStorage.getItem('verdant:theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

@@ -1,10 +1,12 @@
 <?php
-$appName = (string) config('app.name', 'Verdant Farm OS');
+$appName = \App\Services\ContentService::siteName();
+$loginTitle = \App\Services\ContentService::get('auth_login_title');
+$loginLead = \App\Services\ContentService::get('auth_login_lead');
 ?>
 <section class="auth-card" aria-labelledby="login-title">
     <span class="landing-eyebrow"><?= icon('lock') ?> Secure staff access</span>
-    <h1 id="login-title">Welcome back</h1>
-    <p class="lead">Sign in to manage crops, livestock, finance and field teams across your farms.</p>
+    <h1 id="login-title"><?= e($loginTitle !== '' ? $loginTitle : 'Welcome back') ?></h1>
+    <?php if (trim($loginLead) !== ''): ?><p class="lead"><?= e($loginLead) ?></p><?php endif; ?>
     <?php if (!empty($error)): ?><div class="auth-alert" role="alert"><?= icon('alert') ?> <?= e($error) ?></div><?php endif; ?>
     <form method="post" action="<?= e(url('/login')) ?>" novalidate>
         <?= csrf_field() ?>

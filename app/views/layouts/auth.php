@@ -1,5 +1,5 @@
 <?php
-$appName = (string) config('app.name', 'Verdant Farm OS');
+$appName = \App\Services\ContentService::siteName();
 $pageTitle = isset($title) && $title !== '' ? $title . ' · ' . $appName : $appName;
 $base = rtrim(url(''), '/');
 ?>
@@ -22,8 +22,8 @@ $base = rtrim(url(''), '/');
 <div class="auth-shell">
     <header class="auth-top">
         <a class="brand brand--light" href="<?= e(url('/')) ?>">
-            <span class="brand-mark" aria-hidden="true"><?= icon('leaf') ?></span>
-            <span class="brand-text"><strong><?= e($appName) ?></strong><small>Farm operations, unified</small></span>
+            <span class="brand-mark" aria-hidden="true"><?= \App\Services\ContentService::brandMark() ?></span>
+            <span class="brand-text"><strong><?= e($appName) ?></strong><small><?= e(\App\Services\ContentService::tagline()) ?></small></span>
         </a>
         <div class="auth-top-actions">
             <button type="button" class="icon-btn glass-btn" data-theme-toggle aria-label="Toggle colour theme" title="Toggle colour theme"><?= icon('sun') ?></button>

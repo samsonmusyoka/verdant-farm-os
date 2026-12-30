@@ -677,6 +677,51 @@
     }
 
     /* ---------------------------------------------------------------------
+       Repeaters — add / remove rows (admin content editor)
+       --------------------------------------------------------------------- */
+    function initRepeaters() {
+        $all('[data-repeater]').forEach(function (root) {
+            var template = root.querySelector('template[data-repeater-template]');
+            var list = root.querySelector('[data-repeater-items]');
+            if (!list) return;
+            root.addEventListener('click', function (ev) {
+                var target = ev.target;
+                if (!target || !target.closest) return;
+                var addBtn = target.closest('[data-repeater-add]');
+                var removeBtn = target.closest('[data-repeater-remove]');
+                if (addBtn) {
+                    ev.preventDefault();
+                    if (!template) return;
+                    var next = parseInt(root.getAttribute('data-repeater-next') || String(list.querySelectorAll('[data-repeater-item]').length), 10);
+                    if (isNaN(next)) next = 0;
+                    root.setAttribute('data-repeater-next', String(next + 1));
+                    var holder = doc.createElement('div');
+                    holder.innerHTML = template.innerHTML.replace(/__INDEX__/g, String(next)).trim();
+                    var node = holder.firstElementChild;
+                    if (!node) return;
+                    list.appendChild(node);
+                    var first = node.querySelector('input, select, textarea');
+                    if (first) first.focus();
+                    return;
+                }
+                if (removeBtn) {
+                    ev.preventDefault();
+                    var item = removeBtn.closest('[data-repeater-item]');
+                    if (!item) return;
+                    var items = list.querySelectorAll('[data-repeater-item]');
+                    if (items.length > 1) {
+                        item.remove();
+                    } else {
+                        item.querySelectorAll('input, select, textarea').forEach(function (f) {
+                            if (f.tagName === 'SELECT') { f.selectedIndex = 0; } else { f.value = ''; }
+                        });
+                    }
+                }
+            });
+        });
+    }
+
+    /* ---------------------------------------------------------------------
        Dashboard charts (Chart.js)
        --------------------------------------------------------------------- */
     function cssVar(name, fallback) {
@@ -814,6 +859,7 @@
         initForms();
         initAnnouncementForm();
         initMessageForm();
+        initRepeaters();
         initDashboardCharts();
     });
 })();

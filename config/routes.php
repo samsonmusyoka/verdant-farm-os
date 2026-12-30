@@ -148,6 +148,8 @@ $add('POST', '/admin/roles/{id}', 'RoleController@update', ['permission' => 'rol
 
 $add('GET', '/admin/settings', 'SettingController@index', ['permission' => 'settings.view']);
 $add('POST', '/admin/settings', 'SettingController@update', ['permission' => 'settings.update']);
+$add('GET', '/admin/content', 'ContentController@index', ['permission' => 'settings.view']);
+$add('POST', '/admin/content', 'ContentController@update', ['permission' => 'settings.update']);
 $add('GET', '/admin/audit', 'AdminController@auditLog', ['permission' => 'audit.view']);
 $add('GET', '/admin/backup', 'AdminController@backup', ['permission' => 'backup.manage']);
 $add('POST', '/admin/backup/create', 'AdminController@createBackup', ['permission' => 'backup.manage']);

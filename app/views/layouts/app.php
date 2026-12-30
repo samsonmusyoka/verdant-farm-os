@@ -4,7 +4,7 @@ use App\Core\DB;
 use App\Services\MediaService;
 use App\Services\NotificationService;
 
-$appName = (string) config('app.name', 'Verdant Farm OS');
+$appName = \App\Services\ContentService::siteName();
 $pageTitle = isset($title) && $title !== '' ? $title . ' · ' . $appName : $appName;
 $user = auth_user();
 $counts = NotificationService::unreadCounts();
@@ -59,7 +59,7 @@ $prefDefaults = [
             <?= $content ?>
         </main>
         <footer class="app-footer">
-            <span>© <?= date('Y') ?> <?= e($appName) ?> · <?= e((string) config('app.tagline', '')) ?></span>
+            <span>© <?= date('Y') ?> <?= e($appName) ?> · <?= e(\App\Services\ContentService::tagline()) ?></span>
             <span class="muted">PHP <?= e(PHP_VERSION) ?> · MVC · PDO prepared statements</span>
         </footer>
     </div>

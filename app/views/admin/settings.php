@@ -16,6 +16,7 @@ $selectedSlot = static function (string $slot) use ($settings): int {
         <p class="subtitle">Everything here is saved to the database and applied immediately across the app for <strong><?= e((string) ($farm['name'] ?? 'this farm')) ?></strong> — branding, currency, units, dates, background video slots and display defaults.</p>
     </div>
     <div class="page-head-actions">
+        <a class="btn btn-ghost btn-sm" href="<?= e(url('/admin/content')) ?>"><?= icon('edit') ?> Site content &amp; branding</a>
         <a class="btn btn-ghost btn-sm" href="<?= e(url('/admin/media')) ?>"><?= icon('film') ?> Media library</a>
     </div>
 </div>
@@ -68,7 +69,7 @@ $selectedSlot = static function (string $slot) use ($settings): int {
                     <img src="<?= e(url((string) ($settings['logo_path'] ?? '/assets/img/logo-mark.svg'))) ?>" alt="Current logo" style="width:52px;height:52px;border-radius:12px;object-fit:cover;background:rgba(255,255,255,.08);border:1px solid var(--border)">
                     <input class="form-control" type="file" id="logo" name="logo" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" data-file-label="#logo-name" style="flex:1;min-width:220px">
                 </div>
-                <p class="form-hint" id="logo-name">Current: <code><?= e((string) ($settings['logo_path'] ?? '/assets/img/logo-mark.svg')) ?></code></p>
+                <p class="form-hint" id="logo-name">Current: <code><?= e((string) ($settings['logo_path'] ?? '/assets/img/logo-mark.svg')) ?></code> — brand name, tagline, landing copy and logo are edited together under <a class="link" href="<?= e(url('/admin/content')) ?>">Site content</a>.</p>
             </div>
         </div>
     </section>

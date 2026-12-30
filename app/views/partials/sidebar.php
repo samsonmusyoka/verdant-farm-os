@@ -1,8 +1,9 @@
 <?php
 use App\Core\Auth;
+use App\Services\ContentService;
 use App\Services\OpsService;
 
-$appName = (string) config('app.name', 'Verdant Farm OS');
+$appName = ContentService::siteName();
 $user = auth_user();
 $currentPath = $currentPath ?? request()->path();
 $counts = $counts ?? ['announcements' => 0, 'notifications' => 0];
@@ -61,6 +62,7 @@ $sections = [
         ['Roles & permissions', '/admin/roles', 'shield', 'roles.view', null],
         ['Farms', '/admin/farms', 'home', $opsPerm('farms'), null],
         ['Settings', '/admin/settings', 'sliders', 'settings.view', null],
+        ['Site content', '/admin/content', 'edit', 'settings.view', null],
         ['Media library', '/admin/media', 'film', 'media.view', null],
         ['Audit log', '/admin/audit', 'history', 'audit.view', null],
         ['Backups', '/admin/backup', 'database', 'backup.manage', null],
@@ -76,7 +78,7 @@ $isActive = static function (string $path) use ($currentPath): bool {
 <aside class="sidebar" id="app-sidebar" data-sidebar aria-label="Primary navigation">
     <div class="sidebar-head">
         <a class="brand brand--sidebar" href="<?= e(url('/dashboard')) ?>">
-            <span class="brand-mark" aria-hidden="true"><?= icon('leaf') ?></span>
+            <span class="brand-mark" aria-hidden="true"><?= \App\Services\ContentService::brandMark() ?></span>
             <span class="brand-text"><strong><?= e($appName) ?></strong><small><?= e($user['farm_name'] ?? 'Farm operations') ?></small></span>
         </a>
         <button type="button" class="icon-btn sidebar-close" data-sidebar-close aria-label="Close navigation"><?= icon('back') ?></button>

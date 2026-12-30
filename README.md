@@ -27,7 +27,7 @@ A production-grade, server-rendered **Farm Management System** built with plain 
 - **Landing, auth and dashboard with background video** — MP4 (H.264) + WebM (VP9) clips at ~1080p with JPEG posters, cinematic overlays, glass cards, poster-first fallback, reduced-motion / data-saver handling, pause when hidden, Ken Burns + canvas dust particles (≤ 60), and per-user display preferences.
 - **Dashboard** — 10 KPI cards and 7 Chart.js charts (Chart.js vendored locally, no CDN), all computed from real SQL via `CalculationService` (yield per hectare, cost per kg, gross margin, break-even yield, FCR, mortality rate, inventory turnover, ROI, labour cost per task).
 - **Metadata-driven Ops engine** (`config/ops.php`) — one generic engine drives list / create / edit / inline AJAX edit / bulk actions / CSV export / pagination / sorting / search for **36 tables** grouped into Administration, Crops, Livestock, Finance, Inventory and HR & Tasks. The same metadata powers validation, FK dropdowns and the JSON API.
-- **Admin console** — users (with per-user permission overrides and impersonation), roles & permission matrix, farms, settings (editable from the front end, including logo upload, background-video slots and default display preferences), search, audit log, database backup and a media library with provenance, preview, upload replacement and slot swapping.
+- **Admin console** — users (with per-user permission overrides and impersonation), roles & permission matrix, farms, settings (editable from the front end), **Site content & branding editor** (every word of the public frontend, logo, feature cards, footer, contact details), search, audit log, database backup and a media library with provenance, preview, upload replacement and slot swapping.
 - **Crops & Plantings lifecycle** — create a planting from a crop/protocol, auto-generate field activities from the protocol, complete activities, record harvests that automatically create a traceable stock lot (`LOT-YYYYMMDD-XXXX`), an inventory item and a stock movement.
 - **Livestock, Inventory, Equipment, Finance, HR & Tasks** — animals, health, breeding, production, feed types & allocations; stock levels with transactional movements and insufficient-stock rollback; equipment and logs; accounts, transactions, budgets, purchase/sales orders, suppliers, customers; employees, crews, SOP documents, time logs and assigned-scope-aware tasks.
 - **Communication** — announcements (draft / schedule / publish / pin, audiences by role / farm / user, read receipts, unread badge, urgent toast + notification), direct and group messages, notification centre with per-category preferences.
@@ -150,6 +150,24 @@ Field-level notes:
 - **Dashboard**: every authenticated user may open `/dashboard`; the data is scoped to the user's farms. There is no separate `dashboard.*` permission.
 - **Super Admin**: `Admin` role users flagged as Super Admin (users table `is_super_admin = 1`) bypass farm scoping and are the only ones who can assign the `Admin` role or grant/revoke Super Admin status (Admin → Users → New user / Edit user → "Super Admin" checkbox). A plain Admin can still create users with every other role.
 - Quick check: sign in as `worker@verdant.test` → `/finance` returns **403**; after granting `finance.view` to the Field Worker role (or as a user override) the same user gets **200** on the next request.
+
+---
+
+## Editing the frontend (Site content & branding)
+
+Sign in as Admin (or Super Admin) → **Administration → Site content** (`/admin/content`). Everything visitors see is editable from the browser, stored in the `settings` table (`content_*` rows for farm 1) and rendered on the next page load. A fresh install falls back to the built-in defaults in `app/services/ContentService.php`, so the site always renders even before anything is saved.
+
+| Section | Editable fields |
+|---|---|
+| Brand & contact | Brand name (used in page titles, nav, sidebar, footer), tagline, contact email / phone / address (shown in the landing footer), **logo upload** (JPG/PNG/WebP ≤ 3 MB) with a one-click *Remove custom logo* that restores the default leaf mark |
+| Landing hero | Eyebrow text, headline (first + highlighted part), hero paragraph, primary/secondary button labels, three trust badges |
+| Live snapshot card | Card title and up to 8 bullet points — add or remove rows with the *Add bullet* / trash buttons |
+| Feature cards | Fully dynamic list (up to 12): icon picker, title, description — **add or remove cards** freely; removing all hides the grid |
+| Login screen & footer | Login heading and paragraph, custom footer line (blank = automatic copyright line) |
+
+- Permissions: `settings.view` to open the page (Manager and Accountant see it read-only), `settings.update` to save (Admin / Super Admin). Every save is recorded in the audit log.
+- The logo is applied everywhere at once: landing nav, login/register/forgot screens and the app sidebar. It is the same `logo_path` setting used by **Admin → Settings → Farm logo**.
+- Everything else on the site — farms, plots, crops, plantings, harvests, livestock, inventory, equipment, finance, employees, crews, tasks, farms, accounts, suppliers, customers, users, roles, announcements, media — is edited with full create / edit / delete from the sidebar modules, Admin → Users / Roles, Media Library, or **Data manager** (`/admin/data`), which lists all 36 Ops tables.
 
 ---
 

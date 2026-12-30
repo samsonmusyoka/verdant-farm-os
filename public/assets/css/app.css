@@ -145,6 +145,7 @@ p { margin: 0 0 1em; }
 .brand:hover { color: inherit; }
 .brand-mark { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px; background: linear-gradient(145deg, var(--emerald-400), var(--emerald-700)); color: #03261d; box-shadow: 0 8px 22px rgba(16, 185, 129, .28); flex: 0 0 auto; }
 .brand-mark .ico { width: 23px; height: 23px; stroke-width: 2; }
+.brand-mark .brand-logo { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
 .brand-text strong { font-family: var(--font-display); font-size: 1.12rem; font-weight: 600; letter-spacing: .01em; }
 .brand-text small { font-size: .7rem; color: var(--text-muted); letter-spacing: .04em; }
@@ -258,13 +259,20 @@ html[data-theme="light"] .badge.neutral, html[data-theme="light"] .pill.neutral 
 .landing-card-list { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: .55rem; font-size: .84rem; color: rgba(255, 255, 255, .82); }
 .landing-card-list li { display: flex; align-items: flex-start; gap: .5rem; }
 .landing-card-list .ico { width: 16px; height: 16px; color: var(--emerald-300); margin-top: 2px; }
-.landing-features { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; padding: 0 clamp(1rem, 5vw, 4.5rem) 2.8rem; }
+.landing-features { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; padding: 0 clamp(1rem, 5vw, 4.5rem) 2.8rem; }
 .landing-feature { padding: 1.15rem; border-radius: var(--radius); background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .14); backdrop-filter: blur(12px); }
 .landing-feature .ico { width: 22px; height: 22px; color: var(--gold-400); margin-bottom: .55rem; }
 .landing-feature strong { display: block; font-family: var(--font-display); font-size: 1.02rem; margin-bottom: .25rem; }
 .landing-feature p { margin: 0; font-size: .8rem; color: rgba(255, 255, 255, .72); }
 .landing-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1.5rem; padding: 1rem clamp(1rem, 5vw, 4.5rem) 1.4rem; font-size: .76rem; color: rgba(255, 255, 255, .62); border-top: 1px solid rgba(255, 255, 255, .1); }
 .landing-foot .credit a { color: rgba(255, 255, 255, .82); text-decoration: underline; text-underline-offset: 2px; }
+.landing-foot-text { display: grid; gap: .3rem; }
+.landing-contact { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem; color: rgba(255, 255, 255, .74); }
+.landing-contact .ico { width: 14px; height: 14px; }
+.landing-contact a { color: rgba(255, 255, 255, .88); text-decoration: underline; text-underline-offset: 2px; }
+
+/* Repeater rows (admin content editor) */
+.repeater-item { border: 1px solid var(--border); border-radius: 12px; padding: .75rem; margin-bottom: .6rem; background: rgba(255, 255, 255, .02); }
 
 /* ==========================================================================
    App shell

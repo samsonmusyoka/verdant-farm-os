@@ -6,6 +6,7 @@ namespace App\Controllers;
 use App\Core\Auth;
 use App\Core\DB;
 use App\Services\AuditService;
+use App\Services\ContentService;
 use App\Services\MediaService;
 
 final class SettingController extends Controller
@@ -24,6 +25,7 @@ final class SettingController extends Controller
         foreach (self::KEYS as $key) {
             $settings[$key] ??= '';
         }
+        $settings['logo_path'] = ContentService::logoUrl() ?? '/assets/img/logo-mark.svg';
         $this->view('admin/settings', [
             'title' => 'Settings', 'farm' => $farm, 'farmId' => $farmId, 'settings' => $settings,
             'assets' => MediaService::assets(), 'slots' => MediaService::config()['slots'],
@@ -91,10 +93,10 @@ final class SettingController extends Controller
                 MediaService::putSetting($farmId, 'media_slot_' . $slot, (string) $assetId);
             }
         }
-        // Optional logo upload.
+        // Optional logo upload (shared with the site-content editor).
         $file = request()->file('logo');
-        if ($file) {
-            $error = $this->storeLogo($file);
+        if ($file && ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+            $error = ContentService::storeLogo($file);
             if ($error !== null) {
                 $this->flashError($error);
             }
@@ -102,34 +104,5 @@ final class SettingController extends Controller
         AuditService::log('update', 'settings', $farmId, $old, ['farm' => $update, 'settings' => $values]);
         $this->flashSuccess('Settings saved. Changes are live across the app.');
         $this->redirect('/admin/settings');
-    }
-
-    private function storeLogo(array $file): ?string
-    {
-        if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file((string) $file['tmp_name'])) {
-            return 'Logo upload failed.';
-        }
-        $ext = strtolower(pathinfo((string) $file['name'], PATHINFO_EXTENSION));
-        if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) {
-            return 'Logo must be a JPG, PNG or WebP image.';
-        }
-        if ((int) $file['size'] > (int) config('uploads.max_image', 3 * 1024 * 1024)) {
-            return 'Logo is too large (max 3 MB).';
-        }
-        $finfo = new \finfo(FILEINFO_MIME_TYPE);
-        $mime = (string) $finfo->file((string) $file['tmp_name']);
-        if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true)) {
-            return 'Logo content does not match its extension.';
-        }
-        $newName = 'logo-' . date('Ymd-His') . '-' . bin2hex(random_bytes(2)) . '.' . $ext;
-        $dir = BASE_PATH . '/public/assets/uploads';
-        if (!is_dir($dir)) {
-            @mkdir($dir, 0775, true);
-        }
-        if (!move_uploaded_file((string) $file['tmp_name'], $dir . '/' . $newName)) {
-            return 'Could not store the uploaded logo.';
-        }
-        MediaService::putSetting((int) (Auth::currentFarmId() ?? 1), 'logo_path', '/assets/uploads/' . $newName);
-        return null;
     }
 }
