@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" role="img" aria-label="Verdant Farm OS fallback background">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#052e22"/>
+      <stop offset="0.55" stop-color="#0b4a35"/>
+      <stop offset="1" stop-color="#0f5d3f"/>
+    </linearGradient>
+    <linearGradient id="field" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14684a"/>
+      <stop offset="1" stop-color="#072e21"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.78" cy="0.22" r="0.4">
+      <stop offset="0" stop-color="#f6c667" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#f6c667" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <rect width="1920" height="1080" fill="url(#sun)"/>
+  <circle cx="1498" cy="238" r="62" fill="#f6c667" opacity="0.85"/>
+  <path d="M0 640 C 320 560 640 610 960 590 C 1280 570 1600 610 1920 560 L1920 1080 L0 1080 Z" fill="url(#field)"/>
+  <path d="M0 720 C 380 660 760 760 1140 700 C 1440 654 1700 720 1920 690 L1920 1080 L0 1080 Z" fill="#0a3d2c" opacity="0.85"/>
+  <g stroke="#1f8a5f" stroke-width="5" opacity="0.55" fill="none">
+    <path d="M0 820 C 360 770 760 860 1160 800 C 1500 750 1740 820 1920 790"/>
+    <path d="M0 900 C 360 850 760 940 1160 880 C 1500 830 1740 900 1920 870"/>
+    <path d="M0 980 C 360 930 760 1020 1160 960 C 1500 910 1740 980 1920 950"/>
+  </g>
+  <g fill="#34d399" opacity="0.35">
+    <circle cx="240" cy="880" r="6"/><circle cx="480" cy="820" r="5"/><circle cx="720" cy="900" r="6"/>
+    <circle cx="980" cy="840" r="5"/><circle cx="1220" cy="910" r="6"/><circle cx="1460" cy="850" r="5"/><circle cx="1700" cy="900" r="6"/>
+  </g>
+  <rect width="1920" height="1080" fill="url(#sky)" opacity="0.22"/>
+</svg>

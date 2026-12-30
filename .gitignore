@@ -1,0 +1,29 @@
+# Local environment & secrets
+.env
+*.pem
+*.key
+
+# Runtime storage (keep the directories, never the contents)
+storage/logs/*
+storage/backups/*
+storage/exports/*
+!storage/logs/.gitkeep
+!storage/backups/.gitkeep
+!storage/exports/.gitkeep
+
+# User uploads (runtime)
+public/assets/uploads/*
+!public/assets/uploads/.gitkeep
+
+# Dependencies (run `composer install` after cloning)
+/vendor/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Logs
+*.log
