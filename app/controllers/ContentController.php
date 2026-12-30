@@ -30,6 +30,9 @@ final class ContentController extends Controller
         'landing_trust_3' => 90,
         'landing_snapshot_title' => 80,
         'landing_footer' => 240,
+        'landing_credit' => 240,
+        'app_footer_note' => 160,
+        'auth_footer_note' => 160,
         'auth_login_title' => 80,
         'auth_login_lead' => 300,
     ];
@@ -76,6 +79,7 @@ final class ContentController extends Controller
         if ($scalars['contact_email'] !== '' && !filter_var($scalars['contact_email'], FILTER_VALIDATE_EMAIL)) {
             $errors['contact_email'] = 'Enter a valid email address.';
         }
+        $scalars['hide_landing_credit'] = !empty($post['hide_landing_credit']) ? '1' : '0';
 
         $features = [];
         foreach ((array) ($post['features'] ?? []) as $row) {

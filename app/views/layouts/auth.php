@@ -35,7 +35,7 @@ $base = rtrim(url(''), '/');
     </main>
     <footer class="auth-foot">
         <?= render_partial('partials/display-prefs') ?>
-        <p>© <?= date('Y') ?> <?= e($appName) ?>. Secure session · CSRF protected · Role-based access.</p>
+        <p>© <?= date('Y') ?> <?= e($appName) ?><?php $authFooterNote = trim(\App\Services\ContentService::get('auth_footer_note')); if ($authFooterNote !== ''): ?>. <?= e($authFooterNote) ?><?php endif; ?></p>
     </footer>
 </div>
 <div id="toast-stack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>

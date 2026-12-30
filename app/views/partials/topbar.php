@@ -14,7 +14,8 @@ $currentFarmId = Auth::currentFarmId();
         <kbd>/</kbd>
     </form>
     <div class="topbar-actions">
-        <?php if (count($farms) > 1): ?>
+        <?php $canAddFarm = can('farms.manage'); ?>
+        <?php if (count($farms) > 1 || ($farms && $canAddFarm)): ?>
             <form class="farm-switcher" method="post" action="<?= e(url('/switch-farm')) ?>">
                 <?= csrf_field() ?>
                 <input type="hidden" name="_method" value="POST">
@@ -24,6 +25,9 @@ $currentFarmId = Auth::currentFarmId();
                     <?php foreach ($farms as $farm): ?>
                         <option value="<?= (int) $farm['id'] ?>"<?= (int) $farm['id'] === (int) $currentFarmId ? ' selected' : '' ?>><?= e($farm['name']) ?></option>
                     <?php endforeach; ?>
+                    <?php if ($canAddFarm): ?>
+                        <option value="add" data-redirect="/admin/ops/farms/create">+ Add farm…</option>
+                    <?php endif; ?>
                 </select>
             </form>
         <?php elseif ($farms): ?>
@@ -74,6 +78,8 @@ $currentFarmId = Auth::currentFarmId();
                 </div>
                 <div class="dropdown-links">
                     <a href="<?= e(url('/settings/notifications')) ?>"><?= icon('sliders') ?> Notification preferences</a>
+                    <?php if (can('farms.view')): ?><a href="<?= e(url('/admin/farms')) ?>"><?= icon('home') ?> Farms</a><?php endif; ?>
+                    <?php if (can('settings.view')): ?><a href="<?= e(url('/admin/content')) ?>"><?= icon('edit') ?> Site content</a><?php endif; ?>
                     <?php if (can('settings.view')): ?><a href="<?= e(url('/admin/settings')) ?>"><?= icon('sliders') ?> Farm settings</a><?php endif; ?>
                     <?php if (can('media.view')): ?><a href="<?= e(url('/admin/media')) ?>"><?= icon('film') ?> Media library</a><?php endif; ?>
                 </div>

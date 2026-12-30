@@ -25,6 +25,10 @@ $prefDefaults = [
     'animated' => ($prefRows['animated_background_default'] ?? '1') !== '0',
     'lowData' => ($prefRows['low_data_mode_default'] ?? '0') === '1',
 ];
+$footerNote = trim((string) \App\Services\ContentService::get('app_footer_note'));
+if ($footerNote === '') {
+    $footerNote = 'PHP ' . PHP_VERSION . ' · MVC · PDO prepared statements';
+}
 ?>
 <!DOCTYPE html>
 <html lang="en" data-theme="<?= e($theme) ?>">
@@ -60,7 +64,7 @@ $prefDefaults = [
         </main>
         <footer class="app-footer">
             <span>© <?= date('Y') ?> <?= e($appName) ?> · <?= e(\App\Services\ContentService::tagline()) ?></span>
-            <span class="muted">PHP <?= e(PHP_VERSION) ?> · MVC · PDO prepared statements</span>
+            <span class="muted"><?= e($footerNote) ?></span>
         </footer>
     </div>
 </div>

@@ -156,7 +156,16 @@
         });
 
         $all('[data-auto-submit]').forEach(function (el) {
-            el.addEventListener('change', function () { if (el.form) el.form.submit(); });
+            el.addEventListener('change', function () {
+                var selected = el.options && el.options[el.selectedIndex];
+                var redirect = selected && selected.getAttribute ? selected.getAttribute('data-redirect') : null;
+                if (redirect) {
+                    var base = (window.APP && APP.base) ? String(APP.base).replace(/\/+$/, '') : '';
+                    window.location.href = /^https?:\/\//i.test(redirect) ? redirect : base + redirect;
+                    return;
+                }
+                if (el.form) el.form.submit();
+            });
         });
 
         doc.addEventListener('keydown', function (e) {

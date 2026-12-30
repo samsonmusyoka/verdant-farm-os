@@ -45,6 +45,10 @@ final class ContentService
             'landing_trust_3' => 'Protocol-driven field activities',
             'landing_snapshot_title' => 'Live farm snapshot',
             'landing_footer' => '',
+            'landing_credit' => '',
+            'hide_landing_credit' => '0',
+            'app_footer_note' => '',
+            'auth_footer_note' => 'Secure session · CSRF protected · Role-based access.',
             'auth_login_title' => 'Welcome back',
             'auth_login_lead' => 'Sign in to manage crops, livestock, finance and field teams across your farms.',
         ];

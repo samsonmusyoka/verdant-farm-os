@@ -163,10 +163,11 @@ Sign in as Admin (or Super Admin) → **Administration → Site content** (`/adm
 | Landing hero | Eyebrow text, headline (first + highlighted part), hero paragraph, primary/secondary button labels, three trust badges |
 | Live snapshot card | Card title and up to 8 bullet points — add or remove rows with the *Add bullet* / trash buttons |
 | Feature cards | Fully dynamic list (up to 12): icon picker, title, description — **add or remove cards** freely; removing all hides the grid |
-| Login screen & footer | Login heading and paragraph, custom footer line (blank = automatic copyright line) |
+| Login screen & footers | Login heading and paragraph; login/register footer note (default "Secure session · CSRF protected · Role-based access."); landing footer line (blank = automatic copyright line); **background-footage credit line** (blank = automatic "Background footage: *title* by creator · license" from the active hero video's provenance, your own text to override it, or tick *Hide* to remove it); in-app footer note (blank = automatic "PHP *version* · MVC · PDO prepared statements") |
 
 - Permissions: `settings.view` to open the page (Manager and Accountant see it read-only), `settings.update` to save (Admin / Super Admin). Every save is recorded in the audit log.
 - The logo is applied everywhere at once: landing nav, login/register/forgot screens and the app sidebar. It is the same `logo_path` setting used by **Admin → Settings → Farm logo**.
+- **Farm switcher**: the top-bar farm dropdown lists every farm you can access and — for users with `farms.manage` (Admin / Super Admin) — ends with **“+ Add farm…”**, which opens the new-farm form (`/admin/ops/farms/create`). The user menu in the top bar also links to **Farms**, **Site content**, **Farm settings**, **Media library** and notification preferences.
 - Everything else on the site — farms, plots, crops, plantings, harvests, livestock, inventory, equipment, finance, employees, crews, tasks, farms, accounts, suppliers, customers, users, roles, announcements, media — is edited with full create / edit / delete from the sidebar modules, Admin → Users / Roles, Media Library, or **Data manager** (`/admin/data`), which lists all 36 Ops tables.
 
 ---

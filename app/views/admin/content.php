@@ -199,7 +199,7 @@ $hasCustomLogo = $logoUrl !== null;
     </section>
 
     <section class="glass-card">
-        <div class="card-head"><div><h3>Login screen &amp; footer</h3><p class="sub">Copy on the sign-in card and the landing footer line</p></div></div>
+        <div class="card-head"><div><h3>Login screen &amp; footers</h3><p class="sub">Copy on the sign-in card, the landing footer, the video credit line and the in-app footer</p></div></div>
         <div class="form-grid">
             <div class="field">
                 <label class="form-label" for="auth_login_title">Login heading <span class="req">*</span></label>
@@ -209,10 +209,26 @@ $hasCustomLogo = $logoUrl !== null;
                 <label class="form-label" for="auth_login_lead">Login paragraph</label>
                 <textarea class="form-control" id="auth_login_lead" name="auth_login_lead" rows="2" maxlength="300"><?= e($val('auth_login_lead')) ?></textarea>
             </div>
+            <div class="field">
+                <label class="form-label" for="auth_footer_note">Login / register footer note</label>
+                <input class="form-control" type="text" id="auth_footer_note" name="auth_footer_note" maxlength="160" value="<?= e($val('auth_footer_note')) ?>" placeholder="Secure session · CSRF protected · Role-based access.">
+                <p class="form-hint">Shown after “© <?= date('Y') ?> brand name.” on the login, register and password-help screens.</p>
+            </div>
+            <div class="field">
+                <label class="form-label" for="app_footer_note">In-app footer note</label>
+                <input class="form-control" type="text" id="app_footer_note" name="app_footer_note" maxlength="160" value="<?= e($val('app_footer_note')) ?>" placeholder="PHP <?= e(PHP_VERSION) ?> · MVC · PDO prepared statements">
+                <p class="form-hint">Right side of the footer inside the app. Leave blank for the automatic “PHP <?= e(PHP_VERSION) ?> · MVC · PDO prepared statements”.</p>
+            </div>
             <div class="field field--full">
-                <label class="form-label" for="landing_footer">Footer line</label>
+                <label class="form-label" for="landing_footer">Landing footer line</label>
                 <textarea class="form-control" id="landing_footer" name="landing_footer" rows="2" maxlength="240" placeholder="Leave blank for the automatic copyright line"><?= e($val('landing_footer')) ?></textarea>
                 <p class="form-hint">Leave blank to show “© <?= date('Y') ?> brand name. Built with HTML5, CSS3, vanilla JS &amp; PHP …”.</p>
+            </div>
+            <div class="field field--full">
+                <label class="form-label" for="landing_credit">Background-footage credit line</label>
+                <input class="form-control" type="text" id="landing_credit" name="landing_credit" maxlength="240" value="<?= e($val('landing_credit')) ?>" placeholder="Leave blank for the automatic credit from the active hero video">
+                <p class="form-hint">By default the landing footer reads “Background footage: <em>title</em> by creator · license”, built from the active hero video's provenance in the Media Library. Type your own credit text here to replace it, or tick the box below to hide it.</p>
+                <label class="check-row" style="margin-top:.4rem"><input type="checkbox" name="hide_landing_credit" value="1"<?= ($val('hide_landing_credit') === '1') ? ' checked' : '' ?>> Hide the background-footage credit line</label>
             </div>
         </div>
         <div class="form-actions" style="margin-top:1rem;padding-top:1rem">

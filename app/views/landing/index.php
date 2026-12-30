@@ -16,6 +16,8 @@ $contactEmail = trim((string) $site['contact_email']);
 $contactPhone = trim((string) $site['contact_phone']);
 $contactAddress = trim((string) $site['contact_address']);
 $hasContact = $contactEmail !== '' || $contactPhone !== '' || $contactAddress !== '';
+$creditOverride = trim((string) $site['landing_credit']);
+$hideCredit = (string) ($site['hide_landing_credit'] ?? '0') === '1';
 $trust = [['shield', trim((string) $site['landing_trust_1'])], ['chart', trim((string) $site['landing_trust_2'])], ['check', trim((string) $site['landing_trust_3'])]];
 ?>
 <?= render_partial('partials/bg-video', ['media' => $media ?? [], 'variant' => 'hero']) ?>
@@ -103,7 +105,9 @@ $trust = [['shield', trim((string) $site['landing_trust_1'])], ['chart', trim((s
                 </span>
             <?php endif; ?>
         </div>
-        <span class="credit">Background footage: <a href="<?= e((string) ($media['source_url'] ?? '#')) ?>" target="_blank" rel="noopener noreferrer"><?= e((string) ($media['title'] ?? 'Farm video')) ?></a> by <?= e((string) ($media['creator'] ?? 'contributor')) ?> · <?= e((string) ($media['license'] ?? 'Free license')) ?></span>
+        <?php if (!$hideCredit): ?>
+            <span class="credit"><?php if ($creditOverride !== ''): ?><?= e($creditOverride) ?><?php else: ?>Background footage: <a href="<?= e((string) ($media['source_url'] ?? '#')) ?>" target="_blank" rel="noopener noreferrer"><?= e((string) ($media['title'] ?? 'Farm video')) ?></a> by <?= e((string) ($media['creator'] ?? 'contributor')) ?> · <?= e((string) ($media['license'] ?? 'Free license')) ?><?php endif; ?></span>
+        <?php endif; ?>
         <a class="btn btn-ghost-light btn-sm" href="<?= e(url('/login')) ?>">Staff sign in</a>
     </footer>
 </div>
