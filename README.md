@@ -13,12 +13,14 @@ A production-grade, server-rendered **Farm Management System** built with plain 
 3. [Installation](#installation)
 4. [Demo credentials](#demo-credentials)
 5. [Permission matrix](#permission-matrix)
-6. [Background Video](#background-video)
-7. [Project structure](#project-structure)
-8. [JSON API (`/api/v1`)](#json-api-apiv1)
-9. [Security model](#security-model)
-10. [Automated tests](#automated-tests)
-11. [Acceptance walkthrough](#acceptance-walkthrough)
+6. [Editing the frontend (Site content & branding)](#editing-the-frontend-site-content--branding)
+7. [Community chat, bulk SMS, produce tracker & task tracking](#community-chat-bulk-sms-produce-tracker--task-tracking)
+8. [Background Video](#background-video)
+9. [Project structure](#project-structure)
+10. [JSON API (`/api/v1`)](#json-api-apiv1)
+11. [Security model](#security-model)
+12. [Automated tests](#automated-tests)
+13. [Acceptance walkthrough](#acceptance-walkthrough)
 
 ---
 
@@ -30,6 +32,10 @@ A production-grade, server-rendered **Farm Management System** built with plain 
 - **Admin console** — users (with per-user permission overrides and impersonation), roles & permission matrix, farms, settings (editable from the front end), **Site content & branding editor** (every word of the public frontend, logo, feature cards, footer, contact details), search, audit log, database backup and a media library with provenance, preview, upload replacement and slot swapping.
 - **Crops & Plantings lifecycle** — create a planting from a crop/protocol, auto-generate field activities from the protocol, complete activities, record harvests that automatically create a traceable stock lot (`LOT-YYYYMMDD-XXXX`), an inventory item and a stock movement.
 - **Livestock, Inventory, Equipment, Finance, HR & Tasks** — animals, health, breeding, production, feed types & allocations; stock levels with transactional movements and insufficient-stock rollback; equipment and logs; accounts, transactions, budgets, purchase/sales orders, suppliers, customers; employees, crews, SOP documents, time logs and assigned-scope-aware tasks.
+- **Tasks with real assignment & status tracking** — assign several people and/or crews when creating a task, add or remove assignees on the task page (new assignees are notified), and move tasks through the full lifecycle **Pending → In progress → Completed / Cancelled** with a *Start* action, *Reopen* by switching the status back, automatic `completed_at` timestamps, overdue flags, and live status counters (All / Pending / In progress / Overdue / Completed / Cancelled) on the Tasks page. The list keeps the Task · Farm · Assignees · Due · Priority · Status · Actions columns, with Unassigned rows called out.
+- **Community group chat** (`/community`) — channel-based group chat for every signed-in team member with a polling feed (5 s, pauses when the tab is hidden), Enter-to-send composer, auto-scroll and toast errors. Administrators with `community.manage` get a **Community moderation** console (`/community/manage`) where they can hide (restorable), restore or permanently delete messages, create / rename / reorder / delete channels, and mute or unmute members (permanent or 1 / 7 / 30 days). Muted members can read but not post; super admins cannot be muted. Every moderation action is audited.
+- **Bulk SMS** (`/admin/sms`) — compose one text message and send it to all active members, a role, a farm team or hand-picked people. Preview recipients (with phone validation and normalisation to international format) before sending; every send creates a campaign with per-recipient delivery rows (sent / failed + gateway id or error) and a campaign detail page. Ships with a **Log driver** (records to `storage/logs/sms.log`, no real texts) and a generic **HTTP gateway driver** (JSON POST with Bearer key), configurable from the Bulk SMS page.
+- **Produce tracker** (`/produce`) — follow every ongoing planting from planting date to harvest window: stage, expected harvest date, days remaining, % of growing period elapsed, expected yield and a readiness badge (**Planned**, **Growing**, **Ready soon** ≤ 14 days, **Ready now** ≤ 3 days, **Harvest window passed**, **Harvested**, **Failed**), filterable by readiness scope and farm.
 - **Communication** — announcements (draft / schedule / publish / pin, audiences by role / farm / user, read receipts, unread badge, urgent toast + notification), direct and group messages, notification centre with per-category preferences.
 - **Reports** — six reports (Harvest summary, Financial P&L, Cost-per-crop analysis, Inventory movement, Task completion, Livestock production) with filters, summary cards, a chart, a data table and CSV + PDF (dompdf) export.
 - **JSON API** — `/api/v1/*` session-authenticated endpoints returning `{success, data, message, errors}` with consistent HTTP status codes and rate limiting.
@@ -75,6 +81,12 @@ No Node.js, no build step, no CDN — Chart.js is vendored at `public/assets/js/
 
    `database/seed.sql` loads roles, the full permission catalogue, role grants, five demo users, two demo farms, plots, crops, plantings, field activities, harvests, livestock, inventory, equipment, finance, HR, tasks, announcements, messages and the `media_assets` provenance rows.
 
+   **Upgrading an existing install** created before the community chat, bulk SMS, produce tracker and task upgrades: apply the incremental migration once — it only adds tables, permissions 64–67, role grants and two default chat channels, and leaves existing rows untouched:
+
+   ```bash
+   mysql -u root -p farm_system < database/migrations/2026_12_30_community_and_sms.sql
+   ```
+
 4. **Configure the environment**
 
    ```bash
@@ -116,12 +128,14 @@ All seeded accounts use the password **`Admin@123`** (change it immediately in a
 
 Permissions are stored in the `permissions` table, granted to roles via `role_permissions` and optionally allowed/denied per user via `user_permissions` (a user override always wins over the role grant). The matrix is editable at **Admin → Roles → Permissions** (`/admin/roles/{id}/permissions`) and takes effect on the very next request — no re-login required. User overrides are managed at `/admin/users/{id}/permissions`.
 
-Seeded totals: **Admin 63**, **Manager 50**, **Field Worker 13**, **Accountant 24** permissions.
+Seeded totals: **Admin 67**, **Manager 53**, **Field Worker 14**, **Accountant 25** permissions.
 
 | Module | Admin | Manager | Field Worker | Accountant |
 |---|---|---|---|---|
 | Dashboard | view | view | view | view |
 | Announcements | view, create, publish, delete | view, create, publish, delete | view | view |
+| Community | view, manage | view | view | view |
+| Bulk SMS | view, send | view, send | — | — |
 | Crops | view, create, update, delete | view, create, update, delete | view | view |
 | Plantings | view, create, update, delete, approve | view, create, update, approve | view | view |
 | Harvests | view, create, update, delete | view, create, update, delete | view, create | view |
@@ -147,6 +161,8 @@ Field-level notes:
 
 - The **Ops engine** maps each of the 36 tables to its module permission via `config/ops.php` (`plots.*`, `finance.*`, `inventory.*`, `employees.*`, `tasks.*`, `farms.*`, `crops.*`, `harvests.*`, `plantings.*` for seasons, `livestock.*`, `equipment.*`), so the matrix above governs every generic CRUD screen and its `/api/v1/ops/{table}` endpoints.
 - **Field Workers** only see tasks assigned to them (list, detail and completion), and receive `403` on finance, users, roles, settings, backups and reports.
+- **Community**: every role can read and post in the group chat (`community.view`); moderating messages, channels and mutes requires `community.manage` (Admin by default, and Super Admin always).
+- **Bulk SMS**: `sms.view` shows campaign history; `sms.send` is required to compose/send and to change gateway settings.
 - **Dashboard**: every authenticated user may open `/dashboard`; the data is scoped to the user's farms. There is no separate `dashboard.*` permission.
 - **Super Admin**: `Admin` role users flagged as Super Admin (users table `is_super_admin = 1`) bypass farm scoping and are the only ones who can assign the `Admin` role or grant/revoke Super Admin status (Admin → Users → New user / Edit user → "Super Admin" checkbox). A plain Admin can still create users with every other role.
 - Quick check: sign in as `worker@verdant.test` → `/finance` returns **403**; after granting `finance.view` to the Field Worker role (or as a user override) the same user gets **200** on the next request.
@@ -169,6 +185,44 @@ Sign in as Admin (or Super Admin) → **Administration → Site content** (`/adm
 - The logo is applied everywhere at once: landing nav, login/register/forgot screens and the app sidebar. It is the same `logo_path` setting used by **Admin → Settings → Farm logo**.
 - **Farm switcher**: the top-bar farm dropdown lists every farm you can access and — for users with `farms.manage` (Admin / Super Admin) — ends with **“+ Add farm…”**, which opens the new-farm form (`/admin/ops/farms/create`). The user menu in the top bar also links to **Farms**, **Site content**, **Farm settings**, **Media library** and notification preferences.
 - Everything else on the site — farms, plots, crops, plantings, harvests, livestock, inventory, equipment, finance, employees, crews, tasks, farms, accounts, suppliers, customers, users, roles, announcements, media — is edited with full create / edit / delete from the sidebar modules, Admin → Users / Roles, Media Library, or **Data manager** (`/admin/data`), which lists all 36 Ops tables.
+
+---
+
+## Community chat, bulk SMS, produce tracker & task tracking
+
+### Community group chat (`/community`)
+
+- **Everyone chats, admins moderate.** Sidebar → **Community** (permission `community.view`, granted to all four roles) opens the channel list, a live message feed and the composer. Messages are stored in `community_messages` (linked to `community_channels`), author names/roles are joined at read time and all output is escaped with `e()`.
+- **Live feed without a framework.** The chat view renders the latest 60 messages server-side; `public/assets/js/app.js → initCommunityChat` then polls `GET /api/v1/community/messages?channel={id}&after_id={lastId}` every 5 seconds (paused while the tab is hidden, backs off after 3 failures) and appends only new messages. Sending posts JSON to `POST /community/messages` with the `X-CSRF-Token` header (rate-limited 60 posts / minute); the form also works without JavaScript. Enter sends, Shift+Enter adds a new line, and a live character counter caps messages at 1 000 characters.
+- **Moderation console** — Sidebar → Administration → **Community moderation** (`/community/manage`, permission `community.manage`). Super Admins always have access; the Admin role has it by default.
+  - **Messages**: filter by channel and by All / Visible / Hidden. *Hide* keeps the row with an optional reason (restorable), *Restore* makes it visible again, *Delete* removes it permanently. Hidden messages disappear from the chat feed and the API for everyone.
+  - **Channels**: create, rename, re-describe, reorder and delete channels (deleting a channel also removes its messages; the last remaining channel cannot be deleted).
+  - **Members & mutes**: mute a member permanently or for 1 / 7 / 30 days with a reason, change the mute, or unmute. Muted members still read the chat but the composer is replaced by a notice and `POST /community/messages` returns a `422` error. Super Admins and yourself cannot be muted.
+  - Every hide / restore / delete / channel / mute action is written to `activity_log`.
+- **Default data**: two channels (`General`, `Market & produce`) and a welcome message are seeded.
+
+### Bulk SMS (`/admin/sms`)
+
+- **Audiences**: All active members, members with a given role, members with access to a farm, or hand-picked members. Step 1 is a preview form (`GET /admin/sms?preview=1&…`) that lists every resolved recipient, shows the normalised phone number and flags missing/invalid numbers — nothing is sent until you confirm.
+- **Sending**: Step 2 validates the title (≤ 160 chars) and message (≤ 480 chars, with a live 160-character segment counter), recomputes the audience on the server (never trusts hidden fields) and creates an `sms_campaigns` row plus one `sms_messages` row per recipient. Each recipient is marked `sent` (with a gateway message id) or `failed` (with the reason, e.g. *Missing or invalid phone number in member profile*). Campaign status is `sent`, `partial` or `failed`.
+- **Campaign history & detail**: `/admin/sms` lists the latest 25 campaigns; `/admin/sms/{id}` shows the message, audience, driver, totals and the per-recipient delivery table. Permissions: `sms.view` (Admin, Manager) and `sms.send` (Admin, Manager).
+- **Drivers** (configured under **SMS gateway settings** on the Bulk SMS page):
+  - `log` (default) — nothing leaves the server. Each message is recorded as `sent` with a `log-YYYYmmddHHMMSS-…` id and appended to `storage/logs/sms.log` (git-ignored). Use this to test campaigns safely.
+  - `http` — `POST`s JSON `{"to":"+2547…","message":"…","sender_id":"…"}` to the configured gateway URL with `Content-Type: application/json` and, when an API key is saved, `Authorization: Bearer <key>`. A `2xx` response (and not `"success": false`) marks the row `sent`; anything else stores the HTTP status or gateway error message on the row. The API key is write-only in the UI (never rendered back; leave blank to keep, tick *Remove* to clear) and is never written to the audit log.
+- **Phone numbers**: normalised to `+digits` (E.164-style). Numbers starting with `0` use the default country code (default `+254`, editable), `00…` becomes `+…`, and anything outside 8–15 digits is treated as invalid. Members without a phone are skipped with a `failed` row so the report stays accurate.
+
+### Produce tracker (`/produce`)
+
+- Sidebar → Overview → **Produce tracker** (permission `plantings.view`, available to every role, scoped to the user's farms). It shows ongoing plantings (`planned` / `growing`) by default with a readiness chip row: **Ongoing**, **Ready soon / now**, **Still growing**, **Harvested**, **All plantings** (plus a *Window passed* badge when relevant) and a farm filter.
+- Each row shows crop (+ variety), planting code, plot, farm, season, planted date, area, plant count, expected harvest date, days to go (or days overdue), a progress bar for the % of the growing period elapsed, expected yield, quantity harvested so far and a link to the planting.
+- **Readiness rules** (evaluated against today's date in the app timezone): `planned` → **Planned**; `growing` with expected date within 3 days (or today) → **Ready now**; within 14 days → **Ready soon**; expected date in the past and not yet harvested → **Harvest window passed**; further out → **Growing**; `harvested` → **Harvested**; `failed` → **Failed**.
+
+### Tasks: assignment and status tracking (`/tasks`)
+
+- **Create** with the multi-selects *Assign to people* and *Assign to crews* (or none). Every selected person — and every crew member linked to a user account — gets a `task_assigned` notification; the creator does not notify themselves.
+- **Task detail** (`/tasks/{id}`) lists each assignment with a *Remove* button and a form to assign more people / crews to an existing task (blocked while completed or cancelled; reopen first). Changes are audited.
+- **Lifecycle**: `pending` → **Start** (any user with `tasks.complete`, including Field Workers on their own tasks) → `in_progress` → **Mark complete** (`tasks.complete`) → `completed` with `completed_at`. Users with `tasks.assign` can switch any task between Pending / In progress / Completed / Cancelled; reopening a completed or cancelled task clears `completed_at` and notifies assignees when a task is cancelled or reopened. Completing can optionally log hours to `time_logs`; deleting a task that already has time logs is refused with a clear message.
+- **Overdue** is computed as `status IN (pending, in_progress) AND due_date < today`, flagged in the list and detail, filterable with the *Overdue* chip, and surfaced as `overdue_task` notifications.
 
 ---
 
@@ -270,18 +324,18 @@ farm-system/
 │   ├── core/                      # DB (PDO), Router, Request/Response, Auth, CSRF, Validator,
 │   │                              # Logger, RateLimiter, View, helpers (e(), url(), icon(), fmt_*)
 │   ├── middleware/                # AuthMiddleware (session + throttle), PermissionMiddleware (RBAC + farm scope)
-│   ├── controllers/               # Landing, Dashboard, Ops, Planting, Task, Report, Announcement,
-│   │                              # Message, Notification, Media, Admin, Setting, User, Role
-│   │   └── Api/                   # ApiController + Auth / Dashboard / Ops / Notification / Announcement / Media
+│   ├── controllers/               # Landing, Dashboard, Ops, Planting, Task, Produce, Community, Sms, Report,
+│   │                              # Announcement, Message, Notification, Media, Admin, Setting, Content, User, Role
+│   │   └── Api/                   # ApiController + Auth / Dashboard / Ops / Notification / Announcement / Community / Media
 │   ├── services/                  # OpsService, MediaService, PlantingService, InventoryService,
-│   │                              # CalculationService, ReportService, AnnouncementService,
-│   │                              # NotificationService, FeedService, BackupService, AuditService
+│   │                              # CalculationService, ReportService, AnnouncementService, CommunityService,
+│   │                              # SmsService, ContentService, NotificationService, FeedService, BackupService, AuditService
 │   ├── models/                    # Placeholder — data access lives in services (PDO prepared statements)
 │   └── views/
 │       ├── layouts/               # public.php, auth.php, app.php (dark mode, sidebar, topbar)
 │       ├── partials/              # bg-video, display-prefs, sidebar, topbar, flash, pagination
-│       ├── landing/, auth/, dashboard/, ops/, plantings/, tasks/, reports/
-│       ├── announcements/, messages/, notifications/, admin/, errors/
+│       ├── landing/, auth/, dashboard/, ops/, plantings/, tasks/, produce/, community/, reports/
+│       ├── announcements/, messages/, notifications/, admin/ (incl. sms/), errors/
 ├── config/
 │   ├── config.php                 # Reads .env → app, db, session, uploads, throttle, rate limits
 │   ├── routes.php                 # Full route table (web + /api/v1)
@@ -291,7 +345,7 @@ farm-system/
 ├── database/
 │   ├── schema.sql                 # All tables, FKs, indexes (utf8mb4 / InnoDB)
 │   ├── seed.sql                   # Permissions, roles, users, demo data, media_assets
-│   └── migrations/                # Future incremental SQL migrations
+│   └── migrations/                # Incremental SQL migrations (2026_12_30_community_and_sms.sql)
 ├── public/
 │   ├── index.php                  # Front controller
 │   ├── .htaccess                  # Rewrite all requests → index.php
@@ -347,6 +401,7 @@ All endpoints are session-authenticated (the same `verdant_session` cookie as th
 | POST | `/api/v1/notifications/{id}/read`, `/read-all` | Mark read | auth |
 | GET | `/api/v1/announcements` | Active announcements for the user | `announcements.view` |
 | POST | `/api/v1/announcements/{id}/read` | Record read receipt | `announcements.view` |
+| GET | `/api/v1/community/messages` | Community chat feed for polling (`channel`, `after_id`, `limit`) | `community.view` |
 | GET | `/api/v1/media` | Slots, resolved media and asset library | `media.view` |
 | POST | `/api/v1/media/activate` | Swap the asset for a slot | `media.manage` |
 
@@ -372,6 +427,7 @@ Any non-GET request must include the CSRF token — either the `X-CSRF-Token` he
 | Audit trail | `activity_log` is append-only (no update/delete paths in code); login/logout/lockout in `sessions_log`; record-level create/update/delete/bulk events logged with the acting user and IP. |
 | Error handling | `ErrorRenderer` shows a friendly branded error page (`app/views/errors/error.php`) for 403/404/419/429/500; stack traces only in `storage/logs` when `APP_DEBUG=true`, never to the browser. |
 | Secrets | Credentials live in `.env` (git-ignored); `.env.example` documents the variables. |
+| SMS gateway key | The bulk-SMS API key is stored in `settings`, never rendered back into HTML (write-only form field with an explicit "remove key" checkbox), and never written to `activity_log` or the SMS log for the `log` driver. |
 | API abuse | Per-route rate limiting via `RateLimiter` (DB-backed sliding window); API default 180 req / 60 s, login 20 / 60 s. |
 
 ---
@@ -404,6 +460,8 @@ php tests/test_missing_video_fallback.php
 
 A full smoke test of every page, the Ops engine, planting → activity → harvest → stock lot, reports CSV/PDF, announcements, messages, notifications, user overrides, role matrix, impersonation, backup, media swap, CSRF and throttling over HTTP was also run against the built-in PHP server; the database was returned to the seed state afterwards.
 
+The same HTTP smoke pass covered the newer modules: creating a task with several assignees (one `task_assignments` row and one notification per person), start → complete → cancel → reopen → status changes, adding/removing an assignee, and deleting a task without time logs; posting/hiding/restoring/deleting community messages, live feed polling via `/api/v1/community/messages`, muting a member (their JSON post returns `422` with the ban reason and the page shows a muted banner) and unmuting; previewing an SMS audience, sending a campaign in `log` driver mode (valid phones sent, missing phone recorded as failed, campaign `partial`) and the worker getting `403` on `/admin/sms`; and the produce tracker scopes and readiness badges (`Ready now`, `Ready soon`, `Harvest window passed`) for admin and worker.
+
 ---
 
 ## Acceptance walkthrough
@@ -419,6 +477,10 @@ A full smoke test of every page, the Ops engine, planting → activity → harve
 9. **Low-stock / overdue notifications** — reorder-level items and overdue tasks generate notifications in the bell menu and on `/notifications`; per-category preferences live at `/settings/notifications`.
 10. **Admin extras** — Settings: rename the farm, upload a logo, switch the hero media slot, change default display preferences → reflected on the front end. Media Library: edit provenance, upload a replacement, swap the hero asset. Backup: create a dump → file appears under `storage/backups`. Audit Log: every change above is listed with actor, IP and timestamp.
 11. **Security audit** — submit a form without `csrf_token` → `419` page; fail login 5 times → `429` with lockout; call `/api/v1/ops/plots` as worker → `403` JSON envelope; call any `/api/v1/*` endpoint too rapidly → `429` JSON.
+12. **Task assignment & status tracking** — `/tasks`: create a task and pick several people and/or crews in the assignee lists → one row per assignee appears under the task and each gets a notification; the status chips (All / Pending / In progress / Overdue / Completed / Cancelled) show live counts and filter the table; use Start, Mark complete (optional hours) and the Change status select to move a task through its lifecycle and back to Pending (reopen); add or remove assignees on the task page while it is still open. As `worker@verdant.test` only tasks assigned to them are listed.
+13. **Community chat & moderation** — as any signed-in user open `/community`, pick a channel, send a message → it appears in the feed at once and other open tabs receive it by polling (`/api/v1/community/messages`). As a super admin/moderator open `/community/manage`: hide a message (it disappears from the chat and the feed), restore it, delete it, create/rename/delete a channel, and mute a member for N days with a reason → that member sees the muted banner and their posts are refused with the reason until unmuted.
+14. **Bulk SMS** — `/admin/sms`: choose an audience (all, role, farm or individual members) → Preview recipients shows valid/invalid phone counts → write a message and send. Without an HTTP gateway configured, the `log` driver writes one entry per recipient to `storage/logs/sms.log` and the campaign detail page lists sent and failed rows (a member with a missing/invalid phone is failed with the reason). Set a gateway URL/API key under SMS gateway settings (key is write-only) to deliver over HTTP. Managers have `sms.view`/`sms.send`; the Field Worker gets `403`.
+15. **Produce tracker** — `/produce` lists ongoing plantings with progress, expected yield and harvested-to-date; chips filter to Ongoing / Ready soon / Ready now / Still growing / Harvested / All and the farm select narrows to one farm. Readiness is computed from expected harvest date vs today: within 3 days → **Ready now**, within 14 days → **Ready soon**, past → **Harvest window passed**. "Open planting" goes to the planting detail.
 
 ---
 

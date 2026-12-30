@@ -63,6 +63,7 @@ $add('GET', '/crops/plantings', 'PlantingController@index', ['permission' => 'pl
 $add('GET', '/crops/plantings/create', 'PlantingController@create', ['permission' => 'plantings.create']);
 $add('POST', '/crops/plantings', 'PlantingController@store', ['permission' => 'plantings.create']);
 $add('GET', '/crops/plantings/{id}', 'PlantingController@show', ['permission' => 'plantings.view']);
+$add('GET', '/produce', 'ProduceController@index', ['permission' => 'plantings.view']);
 $add('POST', '/crops/plantings/{id}/activities/{activityId}/complete', 'PlantingController@completeActivity', ['permission' => 'plantings.update']);
 $add('POST', '/crops/plantings/{id}/harvest', 'PlantingController@harvest', ['permission' => 'harvests.create']);
 
@@ -72,8 +73,11 @@ $add('POST', '/crops/plantings/{id}/harvest', 'PlantingController@harvest', ['pe
 $add('GET', '/tasks', 'TaskController@index', ['permission' => 'tasks.view']);
 $add('GET', '/tasks/{id}', 'TaskController@show', ['permission' => 'tasks.view']);
 $add('POST', '/tasks', 'TaskController@store', ['permission' => 'tasks.create']);
+$add('POST', '/tasks/{id}/start', 'TaskController@start', ['permission' => 'tasks.complete']);
 $add('POST', '/tasks/{id}/complete', 'TaskController@complete', ['permission' => 'tasks.complete']);
-$add('POST', '/tasks/{id}/status', 'TaskController@updateStatus', ['permission' => 'tasks.create']);
+$add('POST', '/tasks/{id}/status', 'TaskController@updateStatus', ['permission' => 'tasks.assign']);
+$add('POST', '/tasks/{id}/assignees', 'TaskController@addAssignees', ['permission' => 'tasks.assign']);
+$add('POST', '/tasks/{id}/assignees/{assignmentId}/remove', 'TaskController@removeAssignee', ['permission' => 'tasks.assign']);
 $add('POST', '/tasks/{id}/delete', 'TaskController@destroy', ['permission' => 'tasks.create']);
 
 // ---------------------------------------------------------------------------
@@ -116,6 +120,19 @@ $add('POST', '/messages', 'MessageController@store');
 $add('POST', '/messages/{id}/reply', 'MessageController@reply');
 $add('GET', '/messages/{id}', 'MessageController@show');
 
+// ---------------------------------------------------------------------------
+// Community group chat + moderation
+// ---------------------------------------------------------------------------
+$add('GET', '/community', 'CommunityController@index', ['permission' => 'community.view']);
+$add('POST', '/community/messages', 'CommunityController@post', ['permission' => 'community.view', 'throttle' => 60, 'throttle_window' => 60]);
+$add('GET', '/community/manage', 'CommunityController@manage', ['permission' => 'community.manage']);
+$add('POST', '/community/messages/{id}/moderate', 'CommunityController@moderate', ['permission' => 'community.manage']);
+$add('POST', '/community/channels', 'CommunityController@createChannel', ['permission' => 'community.manage']);
+$add('POST', '/community/channels/{id}', 'CommunityController@updateChannel', ['permission' => 'community.manage']);
+$add('POST', '/community/channels/{id}/delete', 'CommunityController@deleteChannel', ['permission' => 'community.manage']);
+$add('POST', '/community/bans', 'CommunityController@ban', ['permission' => 'community.manage']);
+$add('POST', '/community/bans/{id}/remove', 'CommunityController@unban', ['permission' => 'community.manage']);
+
 $add('GET', '/notifications', 'NotificationController@index');
 $add('GET', '/notifications/feed', 'NotificationController@feed');
 $add('POST', '/notifications/read-all', 'NotificationController@readAll');
@@ -150,6 +167,10 @@ $add('GET', '/admin/settings', 'SettingController@index', ['permission' => 'sett
 $add('POST', '/admin/settings', 'SettingController@update', ['permission' => 'settings.update']);
 $add('GET', '/admin/content', 'ContentController@index', ['permission' => 'settings.view']);
 $add('POST', '/admin/content', 'ContentController@update', ['permission' => 'settings.update']);
+$add('GET', '/admin/sms', 'SmsController@index', ['permission' => 'sms.view']);
+$add('POST', '/admin/sms/send', 'SmsController@send', ['permission' => 'sms.send']);
+$add('POST', '/admin/sms/settings', 'SmsController@saveSettings', ['permission' => 'sms.send']);
+$add('GET', '/admin/sms/{id}', 'SmsController@show', ['permission' => 'sms.view']);
 $add('GET', '/admin/audit', 'AdminController@auditLog', ['permission' => 'audit.view']);
 $add('GET', '/admin/backup', 'AdminController@backup', ['permission' => 'backup.manage']);
 $add('POST', '/admin/backup/create', 'AdminController@createBackup', ['permission' => 'backup.manage']);
@@ -186,6 +207,7 @@ $add('DELETE', '/api/v1/ops/{table}/{id}', 'Api\OpsApiController@destroy', array
 $add('GET', '/api/v1/notifications', 'Api\NotificationApiController@index', $api);
 $add('POST', '/api/v1/notifications/read-all', 'Api\NotificationApiController@readAll', $api);
 $add('POST', '/api/v1/notifications/{id}/read', 'Api\NotificationApiController@read', $api);
+$add('GET', '/api/v1/community/messages', 'Api\CommunityApiController@messages', array_merge($api, ['permission' => 'community.view']));
 $add('GET', '/api/v1/announcements', 'Api\AnnouncementApiController@index', array_merge($api, ['permission' => 'announcements.view']));
 $add('POST', '/api/v1/announcements/{id}/read', 'Api\AnnouncementApiController@read', array_merge($api, ['permission' => 'announcements.view']));
 $add('GET', '/api/v1/media', 'Api\MediaApiController@index', array_merge($api, ['permission' => 'media.view']));

@@ -664,6 +664,47 @@ html[data-theme="light"] .perm-module { background: rgba(255, 255, 255, .6); }
 .error-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
 
 /* ==========================================================================
+   Community chat, bulk SMS & produce tracker
+   ========================================================================== */
+.chat-panel { display: flex; flex-direction: column; min-height: 520px; }
+.chat-head { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; padding-bottom: .75rem; border-bottom: 1px solid var(--line); }
+.chat-feed { flex: 1; display: flex; flex-direction: column; gap: .7rem; padding: .9rem .15rem; overflow-y: auto; max-height: 460px; min-height: 220px; }
+.chat-msg { display: flex; gap: .55rem; align-items: flex-start; max-width: 88%; }
+.chat-msg.is-mine { margin-left: auto; flex-direction: row-reverse; }
+.chat-avatar { width: 34px; height: 34px; border-radius: 10px; font-size: .74rem; flex: 0 0 auto; }
+.chat-bubble { background: rgba(255, 255, 255, .08); border: 1px solid var(--line); border-radius: 13px; padding: .5rem .75rem; min-width: 0; }
+.chat-msg.is-mine .chat-bubble { background: rgba(52, 211, 153, .16); border-color: rgba(52, 211, 153, .34); }
+.chat-meta { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; font-size: .72rem; color: var(--text-muted); margin-bottom: .18rem; }
+.chat-meta strong { color: var(--text); font-size: .8rem; }
+.chat-role { padding: .05rem .4rem; border-radius: 999px; background: rgba(246, 198, 103, .16); color: var(--gold-400); font-size: .64rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.chat-body { margin: 0; font-size: .88rem; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+.chat-empty { margin: auto; text-align: center; color: var(--text-muted); }
+.chat-empty .ico { width: 30px; height: 30px; opacity: .55; margin-bottom: .4rem; }
+.chat-composer { margin-top: .6rem; padding-top: .8rem; border-top: 1px solid var(--line); display: grid; gap: .45rem; }
+.chat-composer-foot { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
+.chat-channels { display: grid; gap: .45rem; }
+.chat-channel { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .55rem .65rem; border-radius: 11px; border: 1px solid var(--line); background: var(--input-bg); color: var(--text); }
+.chat-channel:hover { border-color: rgba(52, 211, 153, .4); color: var(--text); }
+.chat-channel.is-active { border-color: rgba(52, 211, 153, .55); background: rgba(52, 211, 153, .14); }
+.chat-channel strong { display: block; font-size: .86rem; }
+.chat-channel small { display: block; color: var(--text-muted); font-size: .72rem; margin-top: .1rem; }
+.chat-rules { margin: 0; padding-left: 1.1rem; display: grid; gap: .4rem; font-size: .82rem; color: var(--text-soft); }
+
+.sms-preview { max-height: 280px; overflow-y: auto; border-radius: 11px; border: 1px solid var(--line); background: rgba(0, 0, 0, .14); padding: .35rem .6rem; }
+.sms-message { white-space: pre-wrap; background: rgba(0, 0, 0, .18); border: 1px solid var(--line); border-radius: 12px; padding: .7rem .85rem; font-size: .86rem; }
+.sms-bubble { max-width: 420px; margin: 0 auto; padding: .8rem 1rem; border-radius: 16px 16px 16px 4px; background: rgba(52, 211, 153, .16); border: 1px solid rgba(52, 211, 153, .35); white-space: pre-wrap; font-size: .88rem; }
+
+.produce-list { display: grid; gap: .7rem; }
+.produce-item { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: .8rem 1.1rem; align-items: center; padding: .85rem .95rem; border-radius: 13px; border: 1px solid var(--line); background: var(--input-bg); }
+.produce-title { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+.produce-title strong { font-size: .95rem; }
+.produce-meta { font-size: .74rem; color: var(--text-muted); }
+.produce-timing { display: grid; gap: .3rem; }
+.produce-progress { height: 7px; border-radius: 999px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+.produce-progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--emerald-400), var(--gold-400)); }
+.produce-side { display: flex; flex-direction: column; align-items: flex-end; gap: .3rem; text-align: right; }
+
+/* ==========================================================================
    Responsive
    ========================================================================== */
 @media (max-width: 1240px) {
@@ -690,6 +731,8 @@ html[data-theme="light"] .perm-module { background: rgba(255, 255, 255, .6); }
     .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .form-grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .landing-nav-links { display: none; }
+    .produce-item { grid-template-columns: minmax(0, 1fr); }
+    .produce-side { align-items: flex-start; text-align: left; }
 }
 @media (max-width: 680px) {
     .topbar { gap: .35rem; padding: 0 .65rem; }

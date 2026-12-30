@@ -1090,6 +1090,101 @@ CREATE TABLE notification_preferences (
   UNIQUE KEY uq_notifpref_user_category (user_id, category)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Community group chat (channels, messages, moderation bans)
+
+CREATE TABLE community_channels (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(80) NOT NULL,
+  description VARCHAR(255) NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  created_by BIGINT UNSIGNED NULL,
+  updated_by BIGINT UNSIGNED NULL,
+  UNIQUE KEY uq_community_channels_name (name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE community_messages (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  channel_id BIGINT UNSIGNED NOT NULL,
+  user_id BIGINT UNSIGNED NOT NULL,
+  body VARCHAR(2000) NOT NULL,
+  is_hidden TINYINT(1) NOT NULL DEFAULT 0,
+  hidden_reason VARCHAR(255) NULL,
+  hidden_by BIGINT UNSIGNED NULL,
+  hidden_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  created_by BIGINT UNSIGNED NULL,
+  updated_by BIGINT UNSIGNED NULL,
+  CONSTRAINT fk_community_messages_channel FOREIGN KEY (channel_id) REFERENCES community_channels(id) ON DELETE CASCADE,
+  CONSTRAINT fk_community_messages_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_community_messages_hidden_by FOREIGN KEY (hidden_by) REFERENCES users(id) ON DELETE SET NULL,
+  INDEX idx_community_messages_channel (channel_id, id),
+  INDEX idx_community_messages_user (user_id),
+  INDEX idx_community_messages_hidden (is_hidden)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE community_bans (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT UNSIGNED NOT NULL,
+  reason VARCHAR(255) NULL,
+  banned_by BIGINT UNSIGNED NULL,
+  banned_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  expires_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  created_by BIGINT UNSIGNED NULL,
+  updated_by BIGINT UNSIGNED NULL,
+  CONSTRAINT fk_community_bans_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_community_bans_banned_by FOREIGN KEY (banned_by) REFERENCES users(id) ON DELETE SET NULL,
+  UNIQUE KEY uq_community_bans_user (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Bulk SMS campaigns and per-recipient delivery rows
+
+CREATE TABLE sms_campaigns (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  farm_id BIGINT UNSIGNED NULL,
+  title VARCHAR(160) NOT NULL,
+  message VARCHAR(1000) NOT NULL,
+  audience_type ENUM('all','role','farm','users') NOT NULL DEFAULT 'all',
+  audience_value VARCHAR(255) NULL,
+  provider VARCHAR(40) NOT NULL DEFAULT 'log',
+  status ENUM('queued','sent','partial','failed') NOT NULL DEFAULT 'queued',
+  total_recipients INT NOT NULL DEFAULT 0,
+  sent_count INT NOT NULL DEFAULT 0,
+  failed_count INT NOT NULL DEFAULT 0,
+  sent_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  created_by BIGINT UNSIGNED NULL,
+  updated_by BIGINT UNSIGNED NULL,
+  CONSTRAINT fk_sms_campaigns_farm FOREIGN KEY (farm_id) REFERENCES farms(id) ON DELETE RESTRICT,
+  INDEX idx_sms_campaigns_created (created_at),
+  INDEX idx_sms_campaigns_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE sms_messages (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  campaign_id BIGINT UNSIGNED NOT NULL,
+  user_id BIGINT UNSIGNED NULL,
+  recipient_name VARCHAR(160) NULL,
+  phone VARCHAR(40) NOT NULL,
+  status ENUM('pending','sent','failed') NOT NULL DEFAULT 'pending',
+  provider_message_id VARCHAR(160) NULL,
+  error VARCHAR(255) NULL,
+  sent_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  created_by BIGINT UNSIGNED NULL,
+  updated_by BIGINT UNSIGNED NULL,
+  CONSTRAINT fk_sms_messages_campaign FOREIGN KEY (campaign_id) REFERENCES sms_campaigns(id) ON DELETE CASCADE,
+  CONSTRAINT fk_sms_messages_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
+  INDEX idx_sms_messages_campaign (campaign_id),
+  INDEX idx_sms_messages_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE settings (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   farm_id BIGINT UNSIGNED NULL,
@@ -1221,6 +1316,11 @@ ALTER TABLE notifications ADD CONSTRAINT fk_notifications_created_by FOREIGN KEY
 ALTER TABLE notification_preferences ADD CONSTRAINT fk_notifpref_created_by FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE RESTRICT, ADD CONSTRAINT fk_notifpref_updated_by FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE RESTRICT;
 ALTER TABLE settings ADD CONSTRAINT fk_settings_created_by FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE RESTRICT, ADD CONSTRAINT fk_settings_updated_by FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE RESTRICT;
 ALTER TABLE media_assets ADD CONSTRAINT fk_media_created_by FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE RESTRICT, ADD CONSTRAINT fk_media_updated_by FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE RESTRICT;
+ALTER TABLE community_channels ADD CONSTRAINT fk_comm_channels_created_by FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE RESTRICT, ADD CONSTRAINT fk_comm_channels_updated_by FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE RESTRICT;
+ALTER TABLE community_messages ADD CONSTRAINT fk_comm_messages_created_by FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE RESTRICT, ADD CONSTRAINT fk_comm_messages_updated_by FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE RESTRICT;
+ALTER TABLE community_bans ADD CONSTRAINT fk_comm_bans_created_by FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE RESTRICT, ADD CONSTRAINT fk_comm_bans_updated_by FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE RESTRICT;
+ALTER TABLE sms_campaigns ADD CONSTRAINT fk_sms_campaigns_created_by FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE RESTRICT, ADD CONSTRAINT fk_sms_campaigns_updated_by FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE RESTRICT;
+ALTER TABLE sms_messages ADD CONSTRAINT fk_sms_messages_created_by FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE RESTRICT, ADD CONSTRAINT fk_sms_messages_updated_by FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE RESTRICT;
 
 DELIMITER $$
 CREATE TRIGGER trg_activity_log_no_update BEFORE UPDATE ON activity_log

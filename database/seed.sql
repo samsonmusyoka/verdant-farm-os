@@ -40,7 +40,7 @@ INSERT INTO `user_farm_access` (`user_id`, `farm_id`) VALUES
 (5, 2),
 (5, 3);
 
--- Permissions (63 granular keys)
+-- Permissions (67 granular keys)
 
 INSERT INTO `permissions` (`id`, `module`, `action`, `permission_key`, `label`, `sort_order`) VALUES
 (1, 'crops', 'view', 'crops.view', 'View crops', 1),
@@ -105,7 +105,11 @@ INSERT INTO `permissions` (`id`, `module`, `action`, `permission_key`, `label`, 
 (60, 'farms', 'view', 'farms.view', 'View farms', 60),
 (61, 'farms', 'manage', 'farms.manage', 'Manage farms', 61),
 (62, 'admin', 'impersonate', 'admin.impersonate', 'Impersonate another user', 62),
-(63, 'backup', 'manage', 'backup.manage', 'Create and manage backups', 63);
+(63, 'backup', 'manage', 'backup.manage', 'Create and manage backups', 63),
+(64, 'community', 'view', 'community.view', 'View community chat', 64),
+(65, 'community', 'manage', 'community.manage', 'Moderate community chat', 65),
+(66, 'sms', 'view', 'sms.view', 'View bulk SMS', 66),
+(67, 'sms', 'send', 'sms.send', 'Send bulk SMS', 67);
 
 -- Role permission matrix
 
@@ -173,6 +177,10 @@ INSERT INTO `role_permissions` (`role_id`, `permission_id`) VALUES
 (1, 61),
 (1, 62),
 (1, 63),
+(1, 64),
+(1, 65),
+(1, 66),
+(1, 67),
 (2, 1),
 (2, 2),
 (2, 3),
@@ -223,6 +231,9 @@ INSERT INTO `role_permissions` (`role_id`, `permission_id`) VALUES
 (2, 58),
 (2, 59),
 (2, 60),
+(2, 64),
+(2, 66),
+(2, 67),
 (3, 1),
 (3, 5),
 (3, 10),
@@ -236,6 +247,7 @@ INSERT INTO `role_permissions` (`role_id`, `permission_id`) VALUES
 (3, 56),
 (3, 60),
 (3, 54),
+(3, 64),
 (4, 1),
 (4, 5),
 (4, 10),
@@ -259,7 +271,8 @@ INSERT INTO `role_permissions` (`role_id`, `permission_id`) VALUES
 (4, 53),
 (4, 54),
 (4, 56),
-(4, 60);
+(4, 60),
+(4, 64);
 
 -- Per-user overrides (deny wins over role grants)
 
@@ -1202,7 +1215,17 @@ INSERT INTO `message_recipients` (`message_id`, `user_id`, `read_at`) VALUES
 (2, 2, '2026-12-29 08:30:00'),
 (3, 3, NULL),
 (4, 1, NULL),
-(4, 7, NULL);
+(4, 2, NULL);
+
+-- Community group chat: default channel and a welcome message
+
+INSERT INTO `community_channels` (`id`, `name`, `description`, `sort_order`, `created_by`) VALUES
+(1, 'General', 'Farm-wide chat for every team member. Moderated by administrators.', 1, 1),
+(2, 'Market & produce', 'Share produce readiness, buyers and market prices.', 2, 1);
+
+INSERT INTO `community_messages` (`id`, `channel_id`, `user_id`, `body`, `created_by`) VALUES
+(1, 1, 1, 'Welcome to the farm community chat! Use this space to coordinate field work, share updates and ask questions. Administrators can moderate messages and mute members.', 1),
+(2, 2, 2, 'Tomato harvest on Plot A2 is nearing its window — post here if you have buyers or price updates.', 2);
 
 INSERT INTO `notifications` (`id`, `user_id`, `farm_id`, `type`, `title`, `body`, `link`, `is_read`, `created_by`) VALUES
 (1, 1, 1, 'low_stock', 'Low stock: NPK 17:17:17 Fertilizer', 'Only 18 kg left against a reorder level of 40 kg.', '/inventory', 0, 1),

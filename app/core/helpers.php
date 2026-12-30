@@ -206,9 +206,9 @@ function status_class(?string $status): string
 {
     $status = strtolower((string) $status);
     return match (true) {
-        in_array($status, ['active','completed','paid','published','harvested','received','invoiced','confirmed','delivered','in_store','ok','in','approved'], true) => 'ok',
-        in_array($status, ['pending','planned','draft','scheduled','ordered','requested','in_progress','growing','low','normal','warning','maintenance','on_leave'], true) => 'warn',
-        in_array($status, ['overdue','urgent','failed','cancelled','dead','expired','critical','high','deny','denied','out'], true) => 'bad',
+        in_array($status, ['active','completed','paid','published','harvested','received','invoiced','confirmed','delivered','in_store','ok','in','approved','sent'], true) => 'ok',
+        in_array($status, ['pending','planned','draft','scheduled','ordered','requested','in_progress','growing','low','normal','warning','maintenance','on_leave','partial','queued'], true) => 'warn',
+        in_array($status, ['overdue','urgent','failed','cancelled','dead','expired','critical','high','deny','denied','out','hidden'], true) => 'bad',
         default => 'neutral',
     };
 }

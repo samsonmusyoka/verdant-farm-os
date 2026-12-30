@@ -686,6 +686,129 @@
     }
 
     /* ---------------------------------------------------------------------
+       Bulk SMS composer: live character + segment counter
+       --------------------------------------------------------------------- */
+    function initSmsCompose() {
+        var input = $('[data-sms-input]');
+        if (!input) return;
+        var count = $('[data-sms-count]');
+        var segments = $('[data-sms-segments]');
+        function update() {
+            var len = input.value.length;
+            if (count) count.textContent = String(len);
+            if (segments) segments.textContent = String(Math.max(1, Math.ceil(len / 160)));
+        }
+        input.addEventListener('input', update);
+        update();
+    }
+
+    /* ---------------------------------------------------------------------
+       Community group chat (polling feed + AJAX posting)
+       --------------------------------------------------------------------- */
+    function initCommunityChat() {
+        var chatRoot = $('[data-chat]');
+        if (!chatRoot) return;
+        var feed = $('[data-chat-feed]', chatRoot);
+        if (!feed) return;
+        var input = $('[data-chat-input]', chatRoot);
+        var form = $('[data-chat-form]', chatRoot);
+        var statusEl = $('[data-chat-status]', chatRoot);
+        var channelId = parseInt(chatRoot.getAttribute('data-channel-id') || '0', 10);
+        var feedUrl = chatRoot.getAttribute('data-feed-url') || '/api/v1/community/messages';
+        var postUrl = chatRoot.getAttribute('data-post-url') || '/community/messages';
+        var canPost = chatRoot.getAttribute('data-can-post') === '1';
+        var pollMs = parseInt(chatRoot.getAttribute('data-poll-ms') || '5000', 10);
+        if (!pollMs || pollMs < 2000) pollMs = 5000;
+        var latestId = parseInt(chatRoot.getAttribute('data-latest-id') || '0', 10) || 0;
+        var polling = false;
+        var failures = 0;
+
+        function renderMessage(m) {
+            var mine = !!m.mine;
+            var body = escapeHtml(m.body || '').replace(/\r?\n/g, '<br>');
+            return '<div class="chat-msg' + (mine ? ' is-mine' : '') + '" data-msg-id="' + Number(m.id) + '">' +
+                '<span class="avatar chat-avatar" aria-hidden="true">' + escapeHtml(m.initials || '') + '</span>' +
+                '<div class="chat-bubble">' +
+                '<div class="chat-meta"><strong>' + escapeHtml(m.author || 'Member') + '</strong>' +
+                (m.author_role ? '<span class="chat-role">' + escapeHtml(m.author_role) + '</span>' : '') +
+                '<time datetime="' + escapeHtml(m.created_at || '') + '">' + escapeHtml(m.time_label || timeAgo(m.created_at)) + '</time></div>' +
+                '<p class="chat-body">' + body + '</p>' +
+                '</div></div>';
+        }
+        function nearBottom() {
+            return (feed.scrollHeight - feed.scrollTop - feed.clientHeight) < 140;
+        }
+        function appendMessage(m, forceScroll) {
+            if (!m || !m.id) return false;
+            if (feed.querySelector('[data-msg-id="' + Number(m.id) + '"]')) return false;
+            var empty = $('[data-chat-empty]', feed);
+            if (empty) empty.remove();
+            var stick = forceScroll || nearBottom();
+            feed.insertAdjacentHTML('beforeend', renderMessage(m));
+            if (Number(m.id) > latestId) latestId = Number(m.id);
+            chatRoot.setAttribute('data-latest-id', String(latestId));
+            if (stick) feed.scrollTop = feed.scrollHeight;
+            return true;
+        }
+        function setStatus(text, tone) {
+            if (!statusEl) return;
+            statusEl.textContent = text;
+            statusEl.className = 'badge ' + (tone || 'neutral');
+        }
+        function poll() {
+            if (polling || doc.hidden || failures >= 3 || channelId <= 0) return;
+            polling = true;
+            apiFetch(feedUrl + '?channel=' + encodeURIComponent(channelId) + '&after_id=' + encodeURIComponent(latestId)).then(function (res) {
+                failures = 0;
+                setStatus('Live', 'ok');
+                var list = (res.data && res.data.messages) || [];
+                list.forEach(function (m) { appendMessage(m, false); });
+            }).catch(function () {
+                failures += 1;
+                if (failures >= 3) setStatus('Paused — refresh to resume', 'warn');
+            }).then(function () { polling = false; });
+        }
+        feed.scrollTop = feed.scrollHeight;
+        setStatus('Live', 'ok');
+        setInterval(poll, pollMs);
+        doc.addEventListener('visibilitychange', function () {
+            if (!doc.hidden) { failures = 0; poll(); }
+        });
+
+        if (input) {
+            var counter = $('[data-chat-count]', chatRoot);
+            var syncCount = function () { if (counter) counter.textContent = String(input.value.length); };
+            input.addEventListener('input', syncCount);
+            syncCount();
+            input.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+                    e.preventDefault();
+                    if (form && form.requestSubmit) form.requestSubmit(); else if (form) form.submit();
+                }
+            });
+        }
+        if (form) {
+            form.addEventListener('submit', function (e) {
+                if (!canPost) return;
+                e.preventDefault();
+                var text = input ? input.value.trim() : '';
+                if (!text) { if (input) input.focus(); return; }
+                var btn = $('[data-chat-send]', form);
+                if (btn) { btn.disabled = true; btn.classList.add('is-loading'); }
+                apiFetch(postUrl, { method: 'POST', json: { channel_id: channelId, body: text } }).then(function (res) {
+                    var m = res.data && res.data.message;
+                    if (m) appendMessage(m, true);
+                    if (input) { input.value = ''; input.dispatchEvent(new Event('input')); input.focus(); }
+                }).catch(function (err) {
+                    showToast(err.message || 'Message could not be posted.', 'error');
+                }).finally(function () {
+                    if (btn) { btn.disabled = false; btn.classList.remove('is-loading'); }
+                });
+            });
+        }
+    }
+
+    /* ---------------------------------------------------------------------
        Repeaters — add / remove rows (admin content editor)
        --------------------------------------------------------------------- */
     function initRepeaters() {
@@ -869,6 +992,8 @@
         initAnnouncementForm();
         initMessageForm();
         initRepeaters();
+        initCommunityChat();
+        initSmsCompose();
         initDashboardCharts();
     });
 })();

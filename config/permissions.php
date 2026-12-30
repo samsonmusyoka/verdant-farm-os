@@ -20,6 +20,8 @@ return [
         'tasks' => ['label' => 'Tasks', 'icon' => 'check', 'actions' => ['view' => 'View', 'create' => 'Create', 'assign' => 'Assign', 'complete' => 'Complete']],
         'reports' => ['label' => 'Reports', 'icon' => 'chart', 'actions' => ['view' => 'View', 'export' => 'Export']],
         'announcements' => ['label' => 'Announcements', 'icon' => 'megaphone', 'actions' => ['view' => 'View', 'create' => 'Create', 'publish' => 'Publish', 'delete' => 'Delete']],
+        'community' => ['label' => 'Community', 'icon' => 'users', 'actions' => ['view' => 'View', 'manage' => 'Moderate']],
+        'sms' => ['label' => 'Bulk SMS', 'icon' => 'send', 'actions' => ['view' => 'View', 'send' => 'Send']],
         'users' => ['label' => 'Users', 'icon' => 'user', 'actions' => ['view' => 'View', 'create' => 'Create', 'update' => 'Update', 'delete' => 'Delete', 'assign_role' => 'Assign role', 'assign_permissions' => 'User overrides']],
         'roles' => ['label' => 'Roles', 'icon' => 'shield', 'actions' => ['view' => 'View', 'manage' => 'Manage']],
         'farms' => ['label' => 'Farms', 'icon' => 'home', 'actions' => ['view' => 'View', 'manage' => 'Manage']],
