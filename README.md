@@ -3,6 +3,7 @@
 A production-grade, server-rendered **Farm Management System** built with plain **PHP 8.2+**, **MySQL 8+** (PDO prepared statements only) and **vanilla HTML5 / CSS3 / JavaScript** — no React, Vue, Laravel, Symfony or Tailwind. The interface uses a modern agri-tech visual identity: a full-screen farm **background video**, cinematic overlays, glass-morphism cards, a premium data dashboard and dark mode.
 
 > Demo data uses the anchor date **30 December 2026** (`Africa/Nairobi`).
+> Take a look. The site is already hosted in the cloud and available for demonstration: https://verdant-farm-os.20.164.206.42.nip.io/
 
 ---
 
