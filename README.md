@@ -4,6 +4,11 @@ A production-grade, server-rendered **Farm Management System** built with plain 
 
 > Demo data uses the anchor date **30 December 2026** (`Africa/Nairobi`).
 > Take a look. The site is already hosted in the cloud and available for demonstration: https://verdant-farm-os.20.164.206.42.nip.io/
+> 
+
+https://github.com/user-attachments/assets/3fd1f106-77a8-4056-ac7e-fcddd538a9b6
+
+
 
 ---
 
